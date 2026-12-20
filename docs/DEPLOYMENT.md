@@ -57,6 +57,22 @@ The schema is idempotent (`CREATE TABLE IF NOT EXISTS`). Re-running migrate is s
    - `/sitemap.xml` and `/robots.txt` use the production domain (requires `replace` of DB URLs — set `NEXT_PUBLIC_SITE_URL` before building).
 5. Add the custom domain in Vercel and point DNS.
 
+### If the live site shows “CUT TO BLACK”
+
+The pages read content from PostgreSQL. On Vercel, `DATABASE_URL` from your local `.env` does not exist, and `127.0.0.1` is not reachable from the cloud. Check `https://your-domain/api/health` first:
+
+- `"database": "not configured"` — add `DATABASE_URL` in Vercel → Project → Settings → Environment Variables (or add a database from the Vercel Storage / Marketplace tab, for example Neon Postgres, which sets it for you). Redeploy.
+- `"database": "unreachable"` — the URL is wrong, the password is wrong, or the database refuses outside connections. Use the pooled connection string that ends with `?sslmode=require`.
+- `"schema": "missing"` — the database exists but has no tables. Run the schema and seed against it from your computer (copy the hosted URL into `.env` as `DATABASE_URL`, or prefix the commands):
+  ```bash
+  node --import tsx scripts/migrate.ts
+  node --import tsx scripts/seed.ts
+  ```
+  Set `ADMIN_PASSWORD` before seeding. Then reload `/api/health`.
+- `"ok": true` — the database is ready.
+
+Also set `NEXT_PUBLIC_SITE_URL=https://your-domain` so canonical links, emails and sitemap use the live domain. Public pages do not crash when the database is down: they show their static content instead.
+
 ### Serverless storage note
 
 Vercel's filesystem is temporary. Reference uploads are written to `uploads/` by default. For production on Vercel, either:

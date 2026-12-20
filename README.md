@@ -61,7 +61,7 @@ Optional: set `CLIENT_DEMO_EMAIL` and `CLIENT_DEMO_PASSWORD` before seeding to c
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `DATABASE_URL` | Yes | PostgreSQL connection string (`POSTGRES_URL` is also accepted). On Vercel this must point to a hosted database, not `127.0.0.1` |
 | `NEXT_PUBLIC_SITE_URL` | Yes in production | Public URL used in emails, sitemap, canonical links, payment redirects |
 | `SESSION_SECRET` | Reserved | Extra secret for deployments that sign cookies at the edge |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Seed only | First admin account |
@@ -77,6 +77,22 @@ Optional: set `CLIENT_DEMO_EMAIL` and `CLIENT_DEMO_PASSWORD` before seeding to c
 Never commit `.env`. Only `NEXT_PUBLIC_*` values reach the browser.
 
 ---
+
+## Deploying on Vercel
+
+Vercel needs a hosted PostgreSQL database. A local address such as `127.0.0.1` cannot work there.
+
+1. In Vercel, open the project → **Storage / Marketplace** and add **Neon** (Postgres). It sets `DATABASE_URL` for you, or copy the connection string into **Settings → Environment Variables** yourself.
+2. Add `NEXT_PUBLIC_SITE_URL` (for example `https://onlyshotit.vercel.app`).
+3. Run the schema and seed against that database from your computer:
+   ```bash
+   set DATABASE_URL=postgresql://...   # the hosted URL, with ?sslmode=require
+   node --import tsx scripts/migrate.ts
+   node --import tsx scripts/seed.ts
+   ```
+4. Redeploy, then open `https://your-domain/api/health`. `"ok": true` means the database is connected and seeded.
+
+Public pages do not crash when the database is down — they fall back to their static content. Admin and client pages need the database.
 
 ## Enabling email (Resend)
 
