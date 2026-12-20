@@ -1,0 +1,159 @@
+# O N 1 Y™ — Cinematic Creative Studio Website
+
+The business platform for **O N 1 Y Creatives**, the studio of Rwandan creative director and digital creator **MUGABO Chaffy**. Instagram and TikTok: **@on1yshotit**. Contact: **chaffyonly@gmail.com**.
+
+Built with Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Motion (Framer Motion), GSAP, and PostgreSQL.
+
+---
+
+## What is included
+
+| Area | Details |
+| --- | --- |
+| Homepage | Full-screen cinematic hero (video + poster), GSAP horizontal featured-work gallery with hover video previews, about, numbered services grid, fanned card-slider testimonials, social strip with real Instagram reel embeds, booking CTA, footer |
+| About | Editable journey, philosophy, approach, production experience, behind-the-scenes gallery, personal statement, collaborations text |
+| Portfolio | Category filters, search, editorial + masonry layouts, hover previews, video modal, project detail pages, credits, gallery, related projects, share buttons, structured data |
+| Services | List + detail pages with deliverables, packages, optional starting prices, turnaround, FAQ, booking links |
+| Booking | 8-step wizard: service → package/custom quote → project → date/time (live availability) → location → contact → optional reference uploads → review. Requests stay **pending** until an admin approves them |
+| Admin dashboard | Overview stats, booking approval / rejection / reschedule / cancel / complete, quotes, deliverables, payments, availability + blackout dates, projects, services, testimonials, messages, team roles, site settings, audit log |
+| Client workspace | Secure login, project status, studio updates, approved previews and final files, payment history, online checkout (when enabled), receipts with print/PDF |
+| Payments | Flutterwave-ready (MTN Mobile Money, Airtel Money, card) for deposits and balances, plus manual offline payment records. Disabled until credentials are configured. Card data never touches this server |
+| Email | Resend-ready transactional email. Without a key, every email is logged in the `email_log` table |
+| Messaging | Sent (sent.dm) ready: optional SMS / WhatsApp alerts to the client and studio on booking requests and confirmations. Free trial (500 sends/day, no card). Disabled until `SENT_API_KEY` and template IDs are set |
+| Security | Hashed passwords (scrypt), DB-backed sessions in httpOnly cookies, role-based access (admin / editor / client), rate limiting, CSRF origin checks, honeypots, upload validation, private file access, security headers, audit log |
+| SEO | Dynamic metadata, Open Graph/Twitter previews, sitemap, robots.txt, JSON-LD (ProfessionalService, Person, Service, VideoObject), Rwanda-focused keywords |
+
+### Sample content
+
+Everything in the seed is clearly labelled **Sample** (projects and testimonials). The stock photos in `public/media/` are placeholders from Unsplash, and `hero.mp4` is a Mixkit free-license clip (aerial city at night). Real content from the studio Instagram (@on1yshotit) is shown on the homepage through official Instagram embeds. Replace the sample material with real O N 1 Y work from the dashboard or by replacing files in `public/media/`.
+
+---
+
+## Quick start (local)
+
+Requirements: Node.js 20.9+ (tested on 24), PostgreSQL 14+ (tested on 18).
+
+```bash
+npm install
+cp .env.example .env        # then edit values (see below)
+npm run db:setup            # creates tables and seeds sample content
+npm run dev                 # http://127.0.0.1:3000
+```
+
+`db:setup` runs `scripts/migrate.ts` then `scripts/seed.ts`. The seed reads `.env` automatically when run through `node --env-file=.env`, or export the variables in your shell first. If you run the npm scripts directly, use:
+
+```bash
+node --env-file=.env --import tsx scripts/migrate.ts
+node --env-file=.env --import tsx scripts/seed.ts
+```
+
+### First login
+
+The seed creates the admin account from `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` in `.env`. Sign in at `/login` and you land on `/admin`.
+
+Optional: set `CLIENT_DEMO_EMAIL` and `CLIENT_DEMO_PASSWORD` before seeding to create a demo client account for the workspace.
+
+> Change the seeded `ADMIN_PASSWORD` before deploying. The seed never overwrites an existing admin password.
+
+---
+
+## Environment variables
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `NEXT_PUBLIC_SITE_URL` | Yes in production | Public URL used in emails, sitemap, canonical links, payment redirects |
+| `SESSION_SECRET` | Reserved | Extra secret for deployments that sign cookies at the edge |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Seed only | First admin account |
+| `CLIENT_DEMO_EMAIL`, `CLIENT_DEMO_PASSWORD` | No | Demo client account (testing) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | No | Enables real transactional email. Without a key, emails are only logged |
+| `SENT_API_KEY`, `SENT_TEMPLATE_*`, `SENT_CHANNEL` | No | Enables SMS / WhatsApp booking alerts through Sent (sent.dm). Without the key and template IDs, nothing is sent |
+| `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_HASH` | No | Activates online checkout and webhook verification |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | No | Reference uploads go to Cloudinary instead of local `uploads/` |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | No | Fallback used before the dashboard saves a number |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | No | Privacy-friendly analytics (Plausible) |
+| `SAMPLE_VIDEO_URL` | Seed only | Overrides the sample video URL used in seeded projects |
+
+Never commit `.env`. Only `NEXT_PUBLIC_*` values reach the browser.
+
+---
+
+## Enabling email (Resend)
+
+1. Create a Resend account and verify your sending domain.
+2. Set `RESEND_API_KEY` and `EMAIL_FROM` (for example `O N 1 Y Creatives <bookings@on1ycreatives.com>`).
+3. Restart the app. Booking confirmations, status changes, receipts and contact notifications send automatically.
+
+Without a key, nothing is lost: the admin can open **Admin → Overview** and check the `email_log` table in the database.
+
+## Enabling messaging (Sent / sent.dm)
+
+Sent sends SMS, WhatsApp and RCS through one API. Its free starting tier gives 500 real sends per day after you verify your email and phone — no card is needed.
+
+1. Create an account at https://app.sent.dm/sign-up, verify your email and phone, then copy your API key from the dashboard.
+2. In Sent, create (or pick the pre-built) message templates. Template variables are written in double braces, for example `Hi {{name}}, we received booking {{reference}} for {{date}} at {{time}}.`
+3. Set these variables in `.env`:
+   - `SENT_API_KEY` — your Sent API key
+   - `SENT_TEMPLATE_BOOKING_RECEIVED` — template ID sent to the client when a request is submitted
+   - `SENT_TEMPLATE_ADMIN_BOOKING` — template ID sent to the studio WhatsApp number for each new request
+   - `SENT_TEMPLATE_BOOKING_CONFIRMED` — template ID sent to the client when the studio confirms or reschedules a booking
+   - `SENT_CHANNEL` — optional: `sms`, `whatsapp` or `rcs`. Leave empty to let Sent pick the best channel.
+4. Available template variables: `name`, `reference`, `service`, `date`, `time` (and `phone` for the studio template).
+5. Restart the app. Sent failures never block a booking; errors are written to the server log.
+
+The free tier is a trial (500 sends/day, limited templates). For heavy use, add billing in Sent.
+
+## Enabling payments (Flutterwave)
+
+1. Complete Flutterwave merchant onboarding for your business in Rwanda and obtain live API keys.
+2. Set `FLUTTERWAVE_SECRET_KEY` and `FLUTTERWAVE_WEBHOOK_HASH`.
+3. In the Flutterwave dashboard, set the webhook URL to `https://your-domain/api/payments/webhook` with the same secret hash.
+4. Add a quote to a confirmed booking in **Admin → Bookings → (booking) → Quote in RWF**. The client can then pay a deposit, the remaining balance or the full amount from the client workspace.
+
+Payments use the Flutterwave Standard checkout (`mobilemoneyrwanda` and `card`). Each payment is stored as `pending`, then verified with Flutterwave's API (webhook + manual "Check payment status"). Only verified payments count as revenue and produce a receipt. If no keys are set, clients see a clear message that online payments are not active, and admins can record offline MTN MoMo / Airtel Money / bank payments manually.
+
+## Enabling Cloudinary (optional)
+
+Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Reference uploads are sent with a signed upload request and served through the private file endpoint. Portfolio thumbnails and covers can be any Cloudinary URL — paste them into the project, service or article forms.
+
+---
+
+## Project structure
+
+```
+app/
+  (site)/            Public website (home, about, work, services, book, contact)
+  admin/             Studio dashboard (role-protected)
+  portal/            Client workspace (login-protected)
+  api/               Uploads, private files, availability, payment webhook
+  login/             Auth page
+components/          UI, motion, home sections, booking wizard, admin + portal widgets
+lib/                 DB, auth, actions (server actions), payments, email, markdown, settings
+db/schema.sql        PostgreSQL schema (idempotent)
+scripts/             migrate.ts, seed.ts
+docs/DEPLOYMENT.md   Production checklist and operations guide
+public/media/        Sample images and hero video
+uploads/             Private reference uploads (git-ignored, created at runtime)
+```
+
+## Key workflows
+
+**Booking:** the wizard validates each step, checks slot availability against `/api/availability`, uploads references privately, and submits through the `createBookingAction` server action. The server re-checks the slot, saves the booking as `pending`, emails the client and the studio, and shows a success page with the reference. Admin approval runs inside a PostgreSQL transaction with an advisory lock, so two confirmed bookings cannot share a slot.
+
+**Deliverables:** an admin adds a preview, final file or invoice link to a booking and marks it visible to the client. Approved files appear in the client workspace and trigger an email.
+
+**Roles:** `admin` (everything), `editor` (bookings, projects, services, testimonials, messages), `client` (own bookings and files only). The file endpoint, portal pages and admin actions all enforce this on the server.
+
+## Checks
+
+```bash
+npm run typecheck
+npm run build
+```
+
+## Media credits
+
+- Placeholder photos: [Unsplash](https://unsplash.com) (free to use under the Unsplash License) — replace with real O N 1 Y work.
+- `public/media/hero.mp4`: Mixkit free stock video (“Aerial tour above a city at night”), used under the Mixkit Stock Video Free License.
+- Seed sample project video: “Big Buck Bunny” by Blender Foundation (CC BY 3.0), streamed from Google's public sample bucket. Replace with real project films.
+- Real Instagram content from [@on1yshotit](https://www.instagram.com/on1yshotit/) is displayed with official Instagram embeds (no re-hosting of the media).
