@@ -14,6 +14,7 @@ const NAV: NavItem[] = [
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/services", label: "Services" },
+  { href: "/admin/reels", label: "Reels" },
   { href: "/admin/testimonials", label: "Testimonials" },
   { href: "/admin/messages", label: "Messages" },
   { href: "/admin/team", label: "Team", adminOnly: true },

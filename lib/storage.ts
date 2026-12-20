@@ -7,6 +7,24 @@ const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
+export const CLOUDINARY_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+
+/** True when Cloudinary credentials are present. On Vercel (temporary disk) Cloudinary is required for uploads. */
+export function cloudinaryConfigured(): boolean {
+  return !!(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+}
+
+/** Creates a short-lived signature so the browser can upload a file directly to Cloudinary (large videos bypass the server limit). */
+export function signClientUpload(folder: string): { cloudName: string; apiKey: string; timestamp: number; folder: string; signature: string } | null {
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloud || !apiKey || !apiSecret) return null;
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = crypto.createHash("sha1").update(`folder=${folder}&timestamp=${timestamp}${apiSecret}`).digest("hex");
+  return { cloudName: cloud, apiKey, timestamp, folder, signature };
+}
+
 const MIME_EXT: Record<string, string> = {
   "image/jpeg": ".jpg",
   "image/png": ".png",

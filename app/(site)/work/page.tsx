@@ -15,7 +15,6 @@ export const metadata: Metadata = {
     title: "Portfolio — O N 1 Y Creatives",
     description: "Commercial films, music videos, brand campaigns, social content and photography from Kigali, Rwanda.",
     url: "/work",
-    images: ["/media/work-01.jpg"],
   },
 };
 
@@ -40,9 +39,6 @@ export default async function WorkPage() {
           <Reveal className="lg:col-span-4" delay={0.2}>
             <p className="text-[0.98rem] leading-relaxed text-bone/70">
               Commercials, artist visuals, brand stories, reels, photography and documentary-style films. Filter by category, search by client or credit, and open any project to watch the film.
-            </p>
-            <p className="mt-4 border-l-2 border-ember pl-3 font-mono text-[0.58rem] uppercase leading-relaxed tracking-[0.2em] text-mist">
-              Projects marked “Sample” are placeholders for layout. Real O N 1 Y work replaces them in the dashboard.
             </p>
             <Link href="/book" className="mt-6 inline-flex font-mono text-[0.62rem] uppercase tracking-[0.24em] text-ember hover:text-bone">
               Start a project →

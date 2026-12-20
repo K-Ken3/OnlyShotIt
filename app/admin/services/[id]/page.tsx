@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DeleteButton from "@/components/admin/DeleteButton";
 import StateForm from "@/components/admin/StateForm";
+import UploadField from "@/components/admin/UploadField";
 import { deleteServiceAction, upsertServiceAction } from "@/lib/actions/admin";
 import { requireStaff } from "@/lib/auth";
 import { one } from "@/lib/db";
@@ -75,8 +76,7 @@ export default async function AdminServiceEditPage({ params, searchParams }: Pag
               <textarea id="s-deliverables" name="deliverables" rows={6} defaultValue={(service?.deliverables ?? []).join("\n")} className="field-box resize-y" placeholder={"Creative concept\nFilming day\nFinal edit"} />
             </div>
             <div>
-              <label className="label" htmlFor="s-cover">Cover image URL</label>
-              <textarea id="s-cover" name="cover_image" rows={2} defaultValue={service?.cover_image ?? ""} className="field-box resize-y font-mono text-xs" placeholder="/media/work-01.jpg or https://…" />
+              <UploadField id="s-cover" name="cover_image" label="Cover image" defaultValue={service?.cover_image ?? ""} kind="image" folder="on1y/services" hint="Optional. Upload a real photo or frame for this service." />
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <div>
                   <label className="label" htmlFor="s-price">Starting price in RWF (leave empty if not confirmed)</label>

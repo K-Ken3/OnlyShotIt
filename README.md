@@ -1,6 +1,6 @@
 # O N 1 Y™ — Cinematic Creative Studio Website
 
-The business platform for **O N 1 Y Creatives**, the studio of Rwandan creative director and digital creator **MUGABO Chaffy**. Instagram and TikTok: **@on1yshotit**. Contact: **chaffyonly@gmail.com**.
+The business platform for **O N 1 Y Creatives**, the studio of Rwandan creative director and digital creator **MUGABO Chaffy**. Instagram and TikTok: **@on1yshotit**. Contact: **chaffyonly@gmail.com** · **+250 789 668 339**.
 
 Built with Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Motion (Framer Motion), GSAP, and PostgreSQL.
 
@@ -10,12 +10,12 @@ Built with Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Motion (Framer M
 
 | Area | Details |
 | --- | --- |
-| Homepage | Full-screen cinematic hero (video + poster), GSAP horizontal featured-work gallery with hover video previews, about, numbered services grid, fanned card-slider testimonials, social strip with real Instagram reel embeds, booking CTA, footer |
+| Homepage | Full-screen cinematic hero (video + poster), GSAP horizontal featured-work gallery with hover video previews, about, numbered services grid, fanned card-slider testimonials (auto-slides every 4s), social strip with reels that play as video cards on the page (auto-slides every 4s), booking CTA, footer |
 | About | Editable journey, philosophy, approach, production experience, behind-the-scenes gallery, personal statement, collaborations text |
 | Portfolio | Category filters, search, editorial + masonry layouts, hover previews, video modal, project detail pages, credits, gallery, related projects, share buttons, structured data |
 | Services | List + detail pages with deliverables, packages, optional starting prices, turnaround, FAQ, booking links |
 | Booking | 8-step wizard: service → package/custom quote → project → date/time (live availability) → location → contact → optional reference uploads → review. Requests stay **pending** until an admin approves them |
-| Admin dashboard | Overview stats, booking approval / rejection / reschedule / cancel / complete, quotes, deliverables, payments, availability + blackout dates, projects, services, testimonials, messages, team roles, site settings, audit log |
+| Admin dashboard | Overview stats, booking approval / rejection / reschedule / cancel / complete, quotes, deliverables, payments, availability + blackout dates, projects, services, reels (video cards), testimonials, messages, team roles, site settings (all page text, images and video), audit log |
 | Client workspace | Secure login, project status, studio updates, approved previews and final files, payment history, online checkout (when enabled), receipts with print/PDF |
 | Payments | Flutterwave-ready (MTN Mobile Money, Airtel Money, card) for deposits and balances, plus manual offline payment records. Disabled until credentials are configured. Card data never touches this server |
 | Email | Resend-ready transactional email. Without a key, every email is logged in the `email_log` table |
@@ -23,9 +23,15 @@ Built with Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Motion (Framer M
 | Security | Hashed passwords (scrypt), DB-backed sessions in httpOnly cookies, role-based access (admin / editor / client), rate limiting, CSRF origin checks, honeypots, upload validation, private file access, security headers, audit log |
 | SEO | Dynamic metadata, Open Graph/Twitter previews, sitemap, robots.txt, JSON-LD (ProfessionalService, Person, Service, VideoObject), Rwanda-focused keywords |
 
-### Sample content
+### Content and media
 
-Everything in the seed is clearly labelled **Sample** (projects and testimonials). The stock photos in `public/media/` are placeholders from Unsplash, and `hero.mp4` is a Mixkit free-license clip (aerial city at night). Real content from the studio Instagram (@on1yshotit) is shown on the homepage through official Instagram embeds. Replace the sample material with real O N 1 Y work from the dashboard or by replacing files in `public/media/`.
+The site ships without stock photos or sample projects. All content comes from the dashboard:
+
+- **Admin → Reels**: upload your real reels (MP4 or MOV) and cover images. They play in cards on the homepage and slide automatically every 4 seconds.
+- **Admin → Projects**, **Services**, **Testimonials**: the portfolio, services and client quotes.
+- **Admin → Site settings**: every homepage section label, heading and paragraph, hero video/poster, about image, contact details and social links.
+
+Uploads go directly from the browser to Cloudinary with a signed request, so large videos work on Vercel. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` before uploading.
 
 ---
 
@@ -69,10 +75,9 @@ Optional: set `CLIENT_DEMO_EMAIL` and `CLIENT_DEMO_PASSWORD` before seeding to c
 | `RESEND_API_KEY`, `EMAIL_FROM` | No | Enables real transactional email. Without a key, emails are only logged |
 | `SENT_API_KEY`, `SENT_TEMPLATE_*`, `SENT_CHANNEL` | No | Enables SMS / WhatsApp booking alerts through Sent (sent.dm). Without the key and template IDs, nothing is sent |
 | `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_HASH` | No | Activates online checkout and webhook verification |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | No | Reference uploads go to Cloudinary instead of local `uploads/` |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Yes in production | Stores reel videos, uploaded images and reference files. Required on Vercel; locally files fall back to `uploads/` |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | No | Fallback used before the dashboard saves a number |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | No | Privacy-friendly analytics (Plausible) |
-| `SAMPLE_VIDEO_URL` | Seed only | Overrides the sample video URL used in seeded projects |
 
 Never commit `.env`. Only `NEXT_PUBLIC_*` values reach the browser.
 
@@ -128,9 +133,13 @@ The free tier is a trial (500 sends/day, limited templates). For heavy use, add 
 
 Payments use the Flutterwave Standard checkout (`mobilemoneyrwanda` and `card`). Each payment is stored as `pending`, then verified with Flutterwave's API (webhook + manual "Check payment status"). Only verified payments count as revenue and produce a receipt. If no keys are set, clients see a clear message that online payments are not active, and admins can record offline MTN MoMo / Airtel Money / bank payments manually.
 
-## Enabling Cloudinary (optional)
+## Enabling Cloudinary (required for uploads in production)
 
-Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Reference uploads are sent with a signed upload request and served through the private file endpoint. Portfolio thumbnails and covers can be any Cloudinary URL — paste them into the project, service or article forms.
+Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `.env` and in Vercel → Settings → Environment Variables. Create a free Cloudinary account, copy the three values from the Cloudinary console dashboard, and redeploy.
+
+- **Admin → Reels / Projects / Services / Site settings**: the upload buttons send each file straight from the browser to Cloudinary with a signed request (this avoids Vercel's small request limit for videos). The Cloudinary link is saved in the field.
+- **Booking reference files**: uploaded through `/api/uploads` and stored on Cloudinary, then served privately through `/api/files/<id>`.
+- Without Cloudinary keys the upload buttons show a clear message, and reference files fall back to local `uploads/` (which is temporary on Vercel).
 
 ---
 
@@ -148,7 +157,7 @@ lib/                 DB, auth, actions (server actions), payments, email, markdo
 db/schema.sql        PostgreSQL schema (idempotent)
 scripts/             migrate.ts, seed.ts
 docs/DEPLOYMENT.md   Production checklist and operations guide
-public/media/        Sample images and hero video
+public/media/        Static files only (no stock images ship with the site)
 uploads/             Private reference uploads (git-ignored, created at runtime)
 ```
 
@@ -169,7 +178,4 @@ npm run build
 
 ## Media credits
 
-- Placeholder photos: [Unsplash](https://unsplash.com) (free to use under the Unsplash License) — replace with real O N 1 Y work.
-- `public/media/hero.mp4`: Mixkit free stock video (“Aerial tour above a city at night”), used under the Mixkit Stock Video Free License.
-- Seed sample project video: “Big Buck Bunny” by Blender Foundation (CC BY 3.0), streamed from Google's public sample bucket. Replace with real project films.
-- Real Instagram content from [@on1yshotit](https://www.instagram.com/on1yshotit/) is displayed with official Instagram embeds (no re-hosting of the media).
+All project films, reels, photos and covers are O N 1 Y originals. The site ships with no stock photos or sample videos. Reels and images are uploaded by the studio from the dashboard and stored on Cloudinary.

@@ -2,8 +2,9 @@
 
 ## 1. Before you deploy
 
-- [ ] Replace the seeded sample projects, testimonials and articles with real content (or delete them).
-- [ ] Replace placeholder images in `public/media/` (portrait, hero poster, covers) with real O N 1 Y media. The hero video can be a direct `.mp4` URL, YouTube or Vimeo link set in **Admin → Site settings**.
+- [ ] Add real projects, services and testimonials in the dashboard. The seed no longer inserts sample projects, articles or testimonials, and no stock photos ship with the site.
+- [ ] Add your reels in **Admin → Reels**: upload each reel video and cover image. They play in cards on the homepage.
+- [ ] Add real photos in **Admin → Site settings** (hero video, hero poster, about image, behind-the-scenes images) and in the project and service forms. Uploads go to Cloudinary.
 - [ ] Change the admin password. The seed does not overwrite an existing password — change it with a fresh admin account from **Admin → Team** and remove the old one.
 - [ ] Confirm prices, turnaround times and booking policy. Prices left empty show “Quoted per project” — do not invent prices.
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the final domain and `SESSION_SECRET` to a long random value.
@@ -24,7 +25,7 @@ node --import tsx scripts/migrate.ts
 node --import tsx scripts/seed.ts
 ```
 
-The schema is idempotent (`CREATE TABLE IF NOT EXISTS`). Re-running migrate is safe; the seed skips data that already exists.
+The schema is idempotent (`CREATE TABLE IF NOT EXISTS`). Re-running migrate is safe. Re-running the seed on an existing database adds new settings fields, updates the phone number placeholder, removes old sample content and stock image links, and keeps your other edits. Run it once after pulling this update so the `reels` table exists.
 
 ### Backups
 
@@ -75,10 +76,9 @@ Also set `NEXT_PUBLIC_SITE_URL=https://your-domain` so canonical links, emails a
 
 ### Serverless storage note
 
-Vercel's filesystem is temporary. Reference uploads are written to `uploads/` by default. For production on Vercel, either:
+Vercel's filesystem is temporary. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in Vercel → Settings → Environment Variables before deploying. Every reel video, image and reference file is then stored on Cloudinary and stays online after each deployment. Admin upload buttons send files from the browser directly to Cloudinary with a signed request, so large videos work on Vercel.
 
-- configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (uploads are stored on Cloudinary), or
-- mount a persistent disk on a VPS/Docker host and keep local storage.
+On a VPS or Docker host you can instead mount a persistent disk and keep local `uploads/` storage.
 
 Final deliverables added from the admin are links (Drive, WeTransfer, Vimeo, Cloudinary, etc.), so they do not depend on server storage.
 

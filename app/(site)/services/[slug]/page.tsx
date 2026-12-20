@@ -81,10 +81,12 @@ export default async function ServicePage({ params }: PageProps) {
             </div>
           </div>
 
-          <Reveal className="relative mt-12 aspect-[16/8] overflow-hidden bg-smoke" y={20}>
-            <SmartImage src={service.cover_image} alt={`${service.title} — O N 1 Y Creatives (sample image)`} sizes="100vw" priority />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
-          </Reveal>
+          {service.cover_image && (
+            <Reveal className="relative mt-12 aspect-[16/8] overflow-hidden bg-smoke" y={20}>
+              <SmartImage src={service.cover_image} alt={`${service.title} — O N 1 Y Creatives`} sizes="100vw" priority />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
+            </Reveal>
+          )}
 
           <div className="mt-14 grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">

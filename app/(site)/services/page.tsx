@@ -18,7 +18,6 @@ export const metadata: Metadata = {
     title: "Services — O N 1 Y Creatives",
     description: "Video production, cinematography, photography and creative direction. Quoted per project.",
     url: "/services",
-    images: ["/media/work-02.jpg"],
   },
 };
 

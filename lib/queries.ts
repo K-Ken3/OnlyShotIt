@@ -1,6 +1,6 @@
 import "server-only";
 import { one, sql } from "./db";
-import type { Booking, Post, Project, Service, Testimonial } from "./types";
+import type { Booking, Post, Project, Reel, Service, Testimonial } from "./types";
 
 /**
  * Public content queries never throw. If the database is missing, unreachable or not
@@ -126,6 +126,10 @@ export async function getPublishedCategories(): Promise<string[]> {
     sql<{ category: string }>(`SELECT DISTINCT unnest(categories) AS category FROM posts WHERE ${PUBLISHED_POST} ORDER BY category`),
   );
   return rows.map((r) => r.category);
+}
+
+export async function getPublishedReels(): Promise<Reel[]> {
+  return list("reels", () => sql<Reel>("SELECT * FROM reels WHERE published = true ORDER BY sort_order ASC, id ASC"));
 }
 
 export async function getPublishedTestimonials(): Promise<Testimonial[]> {

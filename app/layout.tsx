@@ -37,13 +37,13 @@ export async function generateMetadata(): Promise<Metadata> {
       title: settings.seoTitle,
       description: settings.seoDescription,
       url: "/",
-      images: [{ url: settings.heroPosterUrl || "/media/hero-poster.jpg", alt: settings.legalName }],
+      images: settings.heroPosterUrl ? [{ url: settings.heroPosterUrl, alt: settings.legalName }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: settings.seoTitle,
       description: settings.seoDescription,
-      images: [settings.heroPosterUrl || "/media/hero-poster.jpg"],
+      images: settings.heroPosterUrl ? [settings.heroPosterUrl] : undefined,
     },
     robots: { index: true, follow: true },
   };

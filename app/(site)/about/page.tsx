@@ -24,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const [settings, services] = await Promise.all([getSiteSettings(), getPublishedServices()]);
   const bts = settings.aboutBtsImages.length ? settings.aboutBtsImages : [settings.aboutImage].filter(Boolean);
+  const hasAboutImage = !!settings.aboutImage;
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
   const jsonLd = {
     "@context": "https://schema.org",
@@ -68,15 +69,14 @@ export default async function AboutPage() {
       {/* Journey */}
       <section className="bg-ink py-20 md:py-28">
         <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
-            <ImageMask className="relative aspect-[4/5] w-full bg-smoke">
-              <SmartImage src={settings.aboutImage} alt="O N 1 Y Creatives on set (sample image)" sizes="(max-width: 1024px) 100vw, 40vw" />
-            </ImageMask>
-            <p className="mt-3 font-mono text-[0.56rem] uppercase tracking-[0.24em] text-mist">
-              Sample image — replace with a real portrait or BTS photo in the dashboard
-            </p>
-          </div>
-          <div className="flex flex-col justify-center lg:col-span-6 lg:col-start-7">
+          {hasAboutImage && (
+            <div className="lg:col-span-5">
+              <ImageMask className="relative aspect-[4/5] w-full bg-smoke">
+                <SmartImage src={settings.aboutImage} alt="O N 1 Y Creatives on set" sizes="(max-width: 1024px) 100vw, 40vw" />
+              </ImageMask>
+            </div>
+          )}
+          <div className={`flex flex-col justify-center ${hasAboutImage ? "lg:col-span-6 lg:col-start-7" : "lg:col-span-8"}`}>
             <Reveal>
               <p className="kicker">The creative journey</p>
               <h2 className="display mt-4 text-[clamp(2.1rem,4.4vw,4.2rem)] text-bone">{settings.aboutHeading}</h2>
@@ -201,28 +201,29 @@ export default async function AboutPage() {
       </section>
 
       {/* Behind the scenes gallery */}
-      <section className="bg-ink py-20 md:py-28">
-        <div className="container-x">
-          <Reveal>
-            <p className="kicker">Behind the scenes</p>
-            <h2 className="display mt-4 text-[clamp(2.1rem,4.6vw,4.4rem)] text-bone">
-              Between takes.
-            </h2>
-            <p className="mt-4 font-mono text-[0.56rem] uppercase tracking-[0.24em] text-mist">Sample images — admin can replace these in settings</p>
-          </Reveal>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {bts.map((image, index) => (
-              <ImageMask key={`${image}-${index}`} className={`relative bg-smoke ${index === 0 ? "aspect-[4/3] sm:col-span-2 sm:aspect-[16/9]" : "aspect-[4/5] sm:aspect-[4/3]"}`} delay={index * 0.08}>
-                <SmartImage
-                  src={image}
-                  alt={`O N 1 Y behind the scenes sample ${index + 1}`}
-                  sizes={index === 0 ? "(max-width: 1024px) 100vw, 66vw" : "(max-width: 1024px) 100vw, 33vw"}
-                />
-              </ImageMask>
-            ))}
+      {bts.length > 0 && (
+        <section className="bg-ink py-20 md:py-28">
+          <div className="container-x">
+            <Reveal>
+              <p className="kicker">Behind the scenes</p>
+              <h2 className="display mt-4 text-[clamp(2.1rem,4.6vw,4.4rem)] text-bone">
+                Between takes.
+              </h2>
+            </Reveal>
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {bts.map((image, index) => (
+                <ImageMask key={`${image}-${index}`} className={`relative bg-smoke ${index === 0 ? "aspect-[4/3] sm:col-span-2 sm:aspect-[16/9]" : "aspect-[4/5] sm:aspect-[4/3]"}`} delay={index * 0.08}>
+                  <SmartImage
+                    src={image}
+                    alt={`O N 1 Y behind the scenes ${index + 1}`}
+                    sizes={index === 0 ? "(max-width: 1024px) 100vw, 66vw" : "(max-width: 1024px) 100vw, 33vw"}
+                  />
+                </ImageMask>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Collaborations & team */}
       <section className="border-t border-white/10 bg-charcoal py-20 md:py-28">

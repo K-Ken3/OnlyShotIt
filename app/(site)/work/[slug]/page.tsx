@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return { title: "Project not found" };
-  const title = project.title.replace(/^Sample — /, "Sample project — ");
+  const title = project.title;
   return {
     title,
     description: project.summary,
@@ -41,7 +41,6 @@ export default async function ProjectPage({ params }: PageProps) {
   if (!project) notFound();
   const related = await getRelatedProjects(project, 3);
   const video = parseVideo(project.video_url);
-  const isSample = project.title.startsWith("Sample");
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
   const jsonLd = {
@@ -49,7 +48,7 @@ export default async function ProjectPage({ params }: PageProps) {
     "@type": video ? "VideoObject" : "CreativeWork",
     name: project.title,
     description: project.summary,
-    thumbnailUrl: project.thumbnail_url ? [`${siteUrl}${project.thumbnail_url.startsWith("/") ? project.thumbnail_url : ""}`] : undefined,
+    thumbnailUrl: project.thumbnail_url ? [project.thumbnail_url.startsWith("http") ? project.thumbnail_url : `${siteUrl}${project.thumbnail_url}`] : undefined,
     uploadDate: project.created_at,
     creator: { "@type": "Organization", name: "O N 1 Y Creatives" },
     ...(video && video.kind === "file" ? { contentUrl: video.embedUrl } : {}),
@@ -65,12 +64,6 @@ export default async function ProjectPage({ params }: PageProps) {
           <Link href="/work" className="inline-flex items-center gap-2 font-mono text-[0.6rem] uppercase tracking-[0.24em] text-mist transition-colors hover:text-bone">
             ← All work
           </Link>
-
-          {isSample && (
-            <p className="mt-6 inline-block border border-ember/40 bg-ember/10 px-3 py-1.5 font-mono text-[0.56rem] uppercase tracking-[0.2em] text-ember">
-              Sample project — replace with real O N 1 Y work in the dashboard
-            </p>
-          )}
 
           <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
@@ -114,7 +107,7 @@ export default async function ProjectPage({ params }: PageProps) {
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
               <p className="font-mono text-[0.56rem] uppercase tracking-[0.2em] text-mist">
-                {video?.kind === "file" ? "Sample footage: Blender Foundation — Big Buck Bunny (CC BY 3.0). Streaming from its original host." : "Video plays from its original host. No third-party content is re-uploaded."}
+                {"O N 1 Y Creatives"}
               </p>
               <ShareButtons url={`${siteUrl}/work/${project.slug}`} title={project.title} />
             </div>

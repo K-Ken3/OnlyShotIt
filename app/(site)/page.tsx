@@ -7,7 +7,7 @@ import ServicesPreview from "@/components/home/ServicesPreview";
 import Testimonials from "@/components/home/Testimonials";
 import SocialStrip from "@/components/home/SocialStrip";
 import BookingCta from "@/components/home/BookingCta";
-import { getPublishedProjects, getPublishedServices, getPublishedTestimonials } from "@/lib/queries";
+import { getPublishedProjects, getPublishedReels, getPublishedServices, getPublishedTestimonials } from "@/lib/queries";
 import { getSiteSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -22,11 +22,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [settings, allProjects, services, testimonials] = await Promise.all([
+  const [settings, allProjects, services, testimonials, reels] = await Promise.all([
     getSiteSettings(),
     getPublishedProjects(),
     getPublishedServices(),
     getPublishedTestimonials(),
+    getPublishedReels(),
   ]);
   const featured = allProjects.filter((project) => project.featured).slice(0, 5);
   const projects = featured.length ? featured : allProjects.slice(0, 5);
@@ -39,7 +40,7 @@ export default async function HomePage() {
     alternateName: settings.brand,
     description: settings.seoDescription,
     url: siteUrl,
-    image: `${siteUrl}${settings.heroPosterUrl || "/media/hero-poster.jpg"}`,
+    image: settings.heroPosterUrl ? (settings.heroPosterUrl.startsWith("http") ? settings.heroPosterUrl : `${siteUrl}${settings.heroPosterUrl}`) : undefined,
     email: settings.email,
     telephone: settings.phone,
     priceRange: "Quote per project",
@@ -75,11 +76,11 @@ export default async function HomePage() {
           "Kigali · Rwanda",
         ]}
       />
-      <FeaturedWork projects={projects} />
+      <FeaturedWork projects={projects} kicker={settings.homeFeaturedKicker} heading={settings.homeFeaturedHeading} note={settings.homeFeaturedNote} />
       <AboutIntro settings={settings} />
-      <ServicesPreview services={services} />
-      <Testimonials testimonials={testimonials} />
-      <SocialStrip settings={settings} />
+      <ServicesPreview services={services} kicker={settings.homeServicesKicker} heading={settings.homeServicesHeading} body={settings.homeServicesBody} />
+      <Testimonials testimonials={testimonials} kicker={settings.homeTestimonialsKicker} heading={settings.homeTestimonialsHeading} />
+      <SocialStrip settings={settings} reels={reels} />
       <BookingCta settings={settings} />
     </>
   );

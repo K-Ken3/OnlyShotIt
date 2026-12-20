@@ -101,6 +101,23 @@ export async function saveSiteSettingsAction(_prev: ActionState, formData: FormD
       instagram: str(formData, "instagram"),
       tiktok: str(formData, "tiktok"),
       youtube: str(formData, "youtube"),
+      homeFeaturedKicker: str(formData, "homeFeaturedKicker"),
+      homeFeaturedHeading: str(formData, "homeFeaturedHeading"),
+      homeFeaturedNote: str(formData, "homeFeaturedNote"),
+      homeAboutKicker: str(formData, "homeAboutKicker"),
+      homeServicesKicker: str(formData, "homeServicesKicker"),
+      homeServicesHeading: str(formData, "homeServicesHeading"),
+      homeServicesBody: str(formData, "homeServicesBody"),
+      homeTestimonialsKicker: str(formData, "homeTestimonialsKicker"),
+      homeTestimonialsHeading: str(formData, "homeTestimonialsHeading"),
+      homeReelsKicker: str(formData, "homeReelsKicker"),
+      homeReelsHeading: str(formData, "homeReelsHeading"),
+      homeReelsBody: str(formData, "homeReelsBody"),
+      homeReelsLinkLabel: str(formData, "homeReelsLinkLabel"),
+      homeCtaKicker: str(formData, "homeCtaKicker"),
+      reelsSectionKicker: str(formData, "reelsSectionKicker"),
+      reelsSectionHeading: str(formData, "reelsSectionHeading"),
+      reelsSectionNote: str(formData, "reelsSectionNote"),
       seoTitle: str(formData, "seoTitle"),
       seoDescription: str(formData, "seoDescription"),
       seoKeywords: csvField(formData, "seoKeywords"),
@@ -422,6 +439,56 @@ export async function deleteTestimonialAction(formData: FormData): Promise<void>
     await logAudit(user, "testimonial_deleted", "testimonial", id);
   }
   revalidatePath("/admin/testimonials");
+  revalidatePath("/");
+}
+
+/* ------------------------------------------------------------------ */
+/* Reels (video cards on the homepage)                                 */
+/* ------------------------------------------------------------------ */
+
+export async function upsertReelAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireStaff();
+  const id = Number(str(formData, "id")) || 0;
+  const videoUrl = str(formData, "video_url");
+  const title = str(formData, "title") || "Reel";
+  if (!videoUrl && !str(formData, "poster_url")) {
+    return fieldErrors(["Upload a video or an image for this card."]);
+  }
+  const values = [
+    title,
+    str(formData, "caption"),
+    videoUrl,
+    str(formData, "poster_url"),
+    str(formData, "instagram_url"),
+    formData.get("published") === "on",
+    numOrNull(formData, "sort_order") ?? 0,
+  ];
+  try {
+    if (id) {
+      await sql(
+        "UPDATE reels SET title=$1, caption=$2, video_url=$3, poster_url=$4, instagram_url=$5, published=$6, sort_order=$7, updated_at=now() WHERE id=$8",
+        [...values, id],
+      );
+    } else {
+      await sql("INSERT INTO reels (title, caption, video_url, poster_url, instagram_url, published, sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7)", values);
+    }
+    await logAudit(user, id ? "reel_updated" : "reel_created", "reel", id, { title });
+    revalidatePath("/");
+    redirect("/admin/reels?saved=1");
+  } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    return fieldErrors([errorMessage(error)]);
+  }
+}
+
+export async function deleteReelAction(formData: FormData): Promise<void> {
+  const user = await requireStaff();
+  const id = Number(str(formData, "id"));
+  if (Number.isInteger(id)) {
+    await sql("DELETE FROM reels WHERE id = $1", [id]);
+    await logAudit(user, "reel_deleted", "reel", id);
+  }
+  revalidatePath("/admin/reels");
   revalidatePath("/");
 }
 

@@ -8,22 +8,21 @@ export default function AboutIntro({ settings }: { settings: SiteSettings }) {
   return (
     <section className="relative bg-ink py-24 md:py-36">
       <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-5">
-          <ImageMask className="relative aspect-[4/5] w-full bg-smoke">
-            <SmartImage
-              src={settings.aboutImage}
-              alt="Behind the scenes of an O N 1 Y production in Kigali (sample image)"
-              sizes="(max-width: 1024px) 100vw, 40vw"
-            />
-          </ImageMask>
-          <p className="mt-3 font-mono text-[0.56rem] uppercase tracking-[0.24em] text-mist">
-            Sample image — replace with a real portrait of Shaffy in the dashboard
-          </p>
-        </div>
+        {settings.aboutImage && (
+          <div className="lg:col-span-5">
+            <ImageMask className="relative aspect-[4/5] w-full bg-smoke">
+              <SmartImage
+                src={settings.aboutImage}
+                alt="Behind the scenes of an O N 1 Y production in Kigali"
+                sizes="(max-width: 1024px) 100vw, 40vw"
+              />
+            </ImageMask>
+          </div>
+        )}
 
-        <div className="flex flex-col justify-center lg:col-span-6 lg:col-start-7">
+        <div className={`flex flex-col justify-center ${settings.aboutImage ? "lg:col-span-6 lg:col-start-7" : "lg:col-span-9"}`}>
           <Reveal>
-            <p className="kicker">The studio</p>
+            <p className="kicker">{settings.homeAboutKicker}</p>
           </Reveal>
           <Reveal delay={0.05}>
             <h2 className="display mt-5 text-[clamp(2.2rem,4.8vw,4.6rem)] text-bone">

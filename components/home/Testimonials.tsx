@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import Reveal from "@/components/motion/Reveal";
 import { cn } from "@/lib/format";
 import type { Testimonial } from "@/lib/types";
@@ -10,7 +9,7 @@ import type { Testimonial } from "@/lib/types";
  * Card-slider for client testimonials: the active quote sits in front as a poster card,
  * and the previous / next cards fan out behind it on both sides.
  */
-export default function Testimonials({ testimonials }: { testimonials: Testimonial[] }) {
+export default function Testimonials({ testimonials, kicker = "Client voices", heading = "Words from the people we build with." }: { testimonials: Testimonial[]; kicker?: string; heading?: string }) {
   const count = testimonials.length;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -27,7 +26,7 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
   useEffect(() => {
     if (count <= 1 || paused) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => go(1), 6500);
+    const timer = window.setInterval(() => go(1), 4000);
     return () => window.clearInterval(timer);
   }, [count, paused, go]);
 
@@ -38,14 +37,11 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="kicker">Client voices</p>
+            <p className="kicker">{kicker}</p>
             <h2 className="display mt-4 max-w-3xl text-[clamp(2.1rem,5vw,4.6rem)] text-bone">
-              Words from the people we <span className="font-serif font-normal normal-case italic text-ember">build</span> with.
+              {heading}
             </h2>
           </div>
-          <p className="max-w-xs font-mono text-[0.58rem] uppercase leading-relaxed tracking-[0.22em] text-mist">
-            Sample placeholders — real testimonials are added by the studio in the dashboard
-          </p>
         </div>
 
         <Reveal>
@@ -128,41 +124,21 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
             </div>
 
             {count > 1 && (
-              <div className="relative z-30 mt-6 flex items-center justify-center gap-5">
-                <button
-                  type="button"
-                  onClick={() => go(-1)}
-                  aria-label="Previous testimonial"
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-bone transition-colors hover:border-ember hover:bg-ember hover:text-black"
-                >
-                  <ArrowLeft size={16} />
-                </button>
-
-                <div className="flex items-center gap-2" role="tablist" aria-label="Choose testimonial">
-                  {testimonials.map((testimonial, index) => (
-                    <button
-                      key={testimonial.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={index === active}
-                      aria-label={`Testimonial ${index + 1} of ${count}`}
-                      onClick={() => setActive(index)}
-                      className={cn(
-                        "h-1.5 rounded-full transition-all duration-500",
-                        index === active ? "w-8 bg-ember" : "w-2.5 bg-white/25 hover:bg-white/50",
-                      )}
-                    />
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => go(1)}
-                  aria-label="Next testimonial"
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-bone transition-colors hover:border-ember hover:bg-ember hover:text-black"
-                >
-                  <ArrowRight size={16} />
-                </button>
+              <div className="relative z-30 mt-6 flex items-center justify-center gap-2" role="tablist" aria-label="Choose testimonial">
+                {testimonials.map((testimonial, index) => (
+                  <button
+                    key={testimonial.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === active}
+                    aria-label={`Testimonial ${index + 1} of ${count}`}
+                    onClick={() => setActive(index)}
+                    className={cn(
+                      "h-1.5 rounded-full transition-all duration-500",
+                      index === active ? "w-8 bg-ember" : "w-2.5 bg-white/25 hover:bg-white/50",
+                    )}
+                  />
+                ))}
               </div>
             )}
           </div>

@@ -4,24 +4,36 @@ import { ArrowIcon } from "@/components/SocialIcons";
 import { formatRwf } from "@/lib/format";
 import type { Service } from "@/lib/types";
 
-export default function ServicesPreview({ services }: { services: Service[] }) {
+export default function ServicesPreview({
+  services,
+  kicker = "What the studio does",
+  heading = "From the first idea to the final frame.",
+  body = "Every project is scoped around your goal, your audience and your budget. These are the ways we usually work with brands, artists and organisations.",
+}: {
+  services: Service[];
+  kicker?: string;
+  heading?: string;
+  body?: string;
+}) {
   if (!services.length) return null;
+  const words = heading.trim().split(/\s+/);
+  const lastWord = words.length > 1 ? words.pop() : "";
+  const leadWords = words.join(" ");
   return (
     <section className="border-t border-white/10 bg-charcoal py-24 md:py-32">
       <div className="container-x">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <Reveal>
-              <p className="kicker">What the studio does</p>
+              <p className="kicker">{kicker}</p>
               <h2 className="display mt-4 text-[clamp(2.2rem,5vw,4.8rem)] text-bone">
-                From the first idea to the final <span className="font-serif font-normal normal-case italic text-ember">frame</span>.
+                {leadWords}{" "}
+                {lastWord && <span className="font-serif font-normal normal-case italic text-ember">{lastWord}</span>}
               </h2>
             </Reveal>
           </div>
           <Reveal className="lg:col-span-5" delay={0.08}>
-            <p className="text-sm leading-relaxed text-bone/65 md:text-[0.98rem]">
-              Every project is scoped around your goal, your audience and your budget. These are the ways we usually work with brands, artists and organisations.
-            </p>
+            <p className="text-sm leading-relaxed text-bone/65 md:text-[0.98rem]">{body}</p>
             <Link href="/services" className="mt-5 inline-flex items-center gap-2 font-mono text-[0.62rem] uppercase tracking-[0.26em] text-ember hover:text-bone">
               All services and packages <ArrowIcon className="h-4 w-4" />
             </Link>

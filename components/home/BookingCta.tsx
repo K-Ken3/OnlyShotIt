@@ -21,7 +21,7 @@ export default function BookingCta({ settings }: { settings: SiteSettings }) {
       <div className="container-x relative grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Reveal>
-            <p className="kicker">Start a project</p>
+            <p className="kicker">{settings.homeCtaKicker}</p>
             <h2 className="display mt-5 text-[clamp(2.6rem,6.4vw,6.4rem)] text-bone">
               {settings.bookingCtaHeading.split(" ").slice(0, 3).join(" ")}{" "}
               <span className="block text-ember">{settings.bookingCtaHeading.split(" ").slice(3).join(" ")}</span>

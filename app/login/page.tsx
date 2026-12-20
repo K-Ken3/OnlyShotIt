@@ -19,9 +19,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <main className="grid min-h-screen bg-ink lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden lg:block">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/media/hero-poster.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+      <div className="relative hidden overflow-hidden bg-charcoal lg:block">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,77,0,0.22),transparent_50%),linear-gradient(160deg,#24130a_0%,#0e0e0d_50%,#070707_100%)]" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/60" />
         <div className="relative flex h-full flex-col justify-between p-12">
           <Link href="/" className="text-[1rem] font-black uppercase tracking-[0.32em] text-bone">

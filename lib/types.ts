@@ -84,6 +84,17 @@ export type Testimonial = {
   sort_order: number;
 };
 
+export type Reel = {
+  id: number;
+  title: string;
+  caption: string;
+  video_url: string;
+  poster_url: string;
+  instagram_url: string;
+  published: boolean;
+  sort_order: number;
+};
+
 export type BookingStatus =
   | "pending"
   | "reviewing"
@@ -211,6 +222,23 @@ export type SiteSettings = {
   instagram: string;
   tiktok: string;
   youtube: string;
+  homeFeaturedKicker: string;
+  homeFeaturedHeading: string;
+  homeFeaturedNote: string;
+  homeAboutKicker: string;
+  homeServicesKicker: string;
+  homeServicesHeading: string;
+  homeServicesBody: string;
+  homeTestimonialsKicker: string;
+  homeTestimonialsHeading: string;
+  homeReelsKicker: string;
+  homeReelsHeading: string;
+  homeReelsBody: string;
+  homeReelsLinkLabel: string;
+  homeCtaKicker: string;
+  reelsSectionKicker: string;
+  reelsSectionHeading: string;
+  reelsSectionNote: string;
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string[];

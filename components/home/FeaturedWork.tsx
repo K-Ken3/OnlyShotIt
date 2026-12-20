@@ -7,7 +7,10 @@ import VideoModal from "@/components/VideoModal";
 import { ArrowIcon } from "@/components/SocialIcons";
 import type { Project } from "@/lib/types";
 
-export default function FeaturedWork({ projects }: { projects: Project[] }) {
+export default function FeaturedWork({ projects, kicker = "Featured work", heading = "Films that stay with you.", note = "New work is added from the studio dashboard." }: { projects: Project[]; kicker?: string; heading?: string; note?: string }) {
+  const words = heading.trim().split(/\s+/);
+  const lastWord = words.length > 1 ? words.pop() : "";
+  const leadWords = words.join(" ");
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Project | null>(null);
@@ -70,16 +73,17 @@ export default function FeaturedWork({ projects }: { projects: Project[] }) {
     <section ref={sectionRef} className="relative overflow-hidden border-t border-white/10 bg-ink py-20 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:py-0">
       <div className="container-x flex flex-wrap items-end justify-between gap-6 pb-10 lg:pt-24">
         <div>
-          <p className="kicker">Featured work</p>
+          <p className="kicker">{kicker}</p>
           <h2 className="display mt-4 text-[clamp(2.2rem,5.2vw,4.8rem)] text-bone">
-            Films that <span className="font-serif font-normal normal-case italic text-ember">stay</span> with you.
+            {leadWords}{" "}
+            {lastWord && <span className="font-serif font-normal normal-case italic text-ember">{lastWord}</span>}
           </h2>
         </div>
         <div className="flex flex-col items-start gap-3 md:items-end">
           <Link href="/work" className="btn-ghost btn-sm">
             All projects <ArrowIcon className="h-4 w-4" />
           </Link>
-          <p className="font-mono text-[0.58rem] uppercase tracking-[0.24em] text-mist">Sample films shown until real work is added</p>
+          {note && <p className="font-mono text-[0.58rem] uppercase tracking-[0.24em] text-mist">{note}</p>}
         </div>
       </div>
 

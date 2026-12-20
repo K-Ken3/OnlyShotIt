@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import DeleteButton from "@/components/admin/DeleteButton";
 import StateForm from "@/components/admin/StateForm";
+import UploadField from "@/components/admin/UploadField";
 import { deleteProjectAction, upsertProjectAction } from "@/lib/actions/admin";
 import { requireStaff } from "@/lib/auth";
 import { one } from "@/lib/db";
@@ -88,18 +89,12 @@ export default async function AdminProjectEditPage({ params, searchParams }: Pag
               <label className="label" htmlFor="p-description">Description (blank line between paragraphs)</label>
               <textarea id="p-description" name="description" rows={7} defaultValue={project?.description ?? ""} className="field-box resize-y" />
             </div>
-            <div>
-              <label className="label" htmlFor="p-video">Video URL (YouTube, Vimeo or direct .mp4)</label>
-              <input id="p-video" name="video_url" defaultValue={project?.video_url ?? ""} className="field-box" placeholder="https://www.youtube.com/watch?v=… or https://…/film.mp4" />
-              <p className="mt-2 text-xs text-mist">Videos stream from their original host. Do not upload other people&apos;s content unless you own it or have permission.</p>
-            </div>
-            <div>
-              <label className="label" htmlFor="p-thumb">Thumbnail image URL</label>
-              <input id="p-thumb" name="thumbnail_url" defaultValue={project?.thumbnail_url ?? ""} className="field-box" placeholder="/media/work-01.jpg or https://res.cloudinary.com/…" />
-            </div>
+            <UploadField id="p-video" name="video_url" label="Film (video file)" defaultValue={project?.video_url ?? ""} kind="video" folder="on1y/projects" placeholder="https://res.cloudinary.com/…/film.mp4 or YouTube link" hint="Upload the film (MP4) or paste a YouTube, Vimeo or .mp4 link. Only upload work that belongs to the studio." />
+            <UploadField id="p-thumb" name="thumbnail_url" label="Cover image" defaultValue={project?.thumbnail_url ?? ""} kind="image" folder="on1y/projects" hint="A real frame from the project." />
             <div>
               <label className="label" htmlFor="p-gallery">Gallery image URLs (one per line)</label>
-              <textarea id="p-gallery" name="gallery" rows={4} defaultValue={(project?.gallery ?? []).join("\n")} className="field-box resize-y font-mono text-xs" placeholder={"/media/still-1.jpg\n/media/still-2.jpg"} />
+              <textarea id="p-gallery" name="gallery" rows={4} defaultValue={(project?.gallery ?? []).join("\n")} className="field-box resize-y font-mono text-xs" placeholder={"https://res.cloudinary.com/…/still-1.jpg"} />
+              <p className="mt-2 text-xs text-mist">Optional extra stills from this project.</p>
             </div>
             <div>
               <label className="label" htmlFor="p-credits">Credits (JSON list of {"{role, name}"})</label>
