@@ -118,7 +118,18 @@ const services: SeedService[] = [
 
 async function main() {
   const connectionString = process.env.DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:5432/on1y";
-  const pool = new Pool({ connectionString, ssl: /sslmode=require/i.test(connectionString) ? { rejectUnauthorized: false } : undefined });
+  let ssl: { rejectUnauthorized: boolean } | undefined;
+  if (/sslmode=(require|verify-ca|verify-full)/i.test(connectionString)) {
+    ssl = { rejectUnauthorized: false };
+  } else {
+    try {
+      const host = new URL(connectionString).hostname;
+      if (!["localhost", "127.0.0.1", "::1", "host.docker.internal"].includes(host)) ssl = { rejectUnauthorized: false };
+    } catch {
+      // Not a URL; no SSL override.
+    }
+  }
+  const pool = new Pool({ connectionString, ssl });
   const client = await pool.connect();
 
   try {
