@@ -194,6 +194,12 @@ export type AvailabilitySettings = {
   usdRate: number;
 };
 
+export type ClientLogo = {
+  name: string;
+  logo: string;
+  href?: string;
+};
+
 export type SiteSettings = {
   brand: string;
   legalName: string;
@@ -213,6 +219,7 @@ export type SiteSettings = {
   aboutApproach: string[];
   aboutExperience: string[];
   aboutBtsImages: string[];
+  clientLogos: ClientLogo[];
   bookingCtaHeading: string;
   bookingCtaBody: string;
   email: string;

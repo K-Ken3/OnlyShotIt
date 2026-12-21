@@ -72,6 +72,13 @@ export async function saveSiteSettingsAction(_prev: ActionState, formData: FormD
       .split(/\n\s*\n/)
       .map((p) => p.trim())
       .filter(Boolean);
+    const clientLogos = linesField(formData, "clientLogos")
+      .map((line) => {
+        const [name, logo, href] = line.split("|").map((s) => s.trim());
+        return { name: name || "", logo: logo || "", href: href || "" };
+      })
+      .filter((item) => item.name && item.logo);
+
     const next: SiteSettings = {
       ...current,
       brand: str(formData, "brand") || current.brand,
@@ -92,6 +99,7 @@ export async function saveSiteSettingsAction(_prev: ActionState, formData: FormD
       aboutApproach: linesField(formData, "aboutApproach"),
       aboutExperience: paragraphsField(formData, "aboutExperience"),
       aboutBtsImages: linesField(formData, "aboutBtsImages"),
+      clientLogos,
       bookingCtaHeading: str(formData, "bookingCtaHeading"),
       bookingCtaBody: str(formData, "bookingCtaBody"),
       email: str(formData, "email"),

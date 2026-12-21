@@ -33,7 +33,7 @@ export default function WorkExplorer({ projects }: { projects: Project[] }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const c = params.get("category");
-    const q = params.get("q");
+    const q = params.get("q") || params.get("client");
     if (c) setCategory(c);
     if (q) setQuery(q);
   }, []);

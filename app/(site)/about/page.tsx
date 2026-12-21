@@ -237,7 +237,7 @@ export default async function AboutPage() {
             </Reveal>
             <Reveal delay={0.08}>
               <p className="mt-6 max-w-xl text-[0.98rem] leading-relaxed text-bone/65">
-                O N 1 Y works with a trusted circle of collaborators — camera assistants, gaffers, stylists, sound designers, editors and colourists — assembled per project. The studio also partners with brands, artists, agencies and production houses. Real team credits and partners can be listed here as the studio confirms them.
+                O N 1 Y works with a trusted circle of collaborators — camera assistants, gaffers, stylists, sound designers, editors and colourists — assembled per project. The studio also partners with brands, artists, agencies and production houses.
               </p>
             </Reveal>
           </div>
@@ -250,12 +250,47 @@ export default async function AboutPage() {
                 </p>
                 <div className="mt-7 flex items-center gap-4 border-t border-white/10 pt-5">
                   <span className="display text-lg tracking-[0.18em] text-bone">MUGABO CHAFFY</span>
-                  <span className="font-mono text-[0.56rem] uppercase tracking-[0.24em] text-mist">Shaffy · Kigali</span>
+                  <span className="font-mono text-[0.56rem] uppercase tracking-[0.24em] text-mist">Shaffy — Kigali</span>
                 </div>
               </div>
             </Reveal>
           </div>
         </div>
+
+        {settings.clientLogos.length > 0 && (
+          <div className="container-x mt-14">
+            <Reveal>
+              <div className="flex items-end justify-between gap-6 border-b border-white/10 pb-5">
+                <div>
+                  <p className="kicker">Brands we’ve worked with</p>
+                  <p className="mt-2 text-sm text-bone/55">Click a brand to see the work we made together.</p>
+                </div>
+              </div>
+            </Reveal>
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              {settings.clientLogos.map((logo, i) => {
+                const href = logo.href || `/work?q=${encodeURIComponent(logo.name)}`;
+                return (
+                  <Reveal key={`${logo.name}-${i}`} delay={i * 0.03}>
+                    <Link
+                      href={href}
+                      className="group flex aspect-[4/3] items-center justify-center border border-white/10 bg-ink/60 p-5 transition-colors hover:border-ember/50 hover:bg-ink"
+                      title={`View work for ${logo.name}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={logo.logo}
+                        alt={logo.name}
+                        className="max-h-full w-auto max-w-full object-contain opacity-80 transition duration-300 group-hover:opacity-100"
+                        loading="lazy"
+                      />
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </section>
     </>
   );

@@ -116,7 +116,27 @@ export default async function AdminSettingsPage() {
             </fieldset>
 
             <fieldset className="border-t border-white/10 pt-10">
-              <legend className="kicker">4 · Booking call-to-action</legend>
+              <legend className="kicker">4 — Brands / companies worked with</legend>
+              <div className="mt-5 grid gap-6">
+                <div>
+                  <label className="label" htmlFor="set-client-logos">Client logos (one per line: Name | Logo URL | Link optional)</label>
+                  <textarea
+                    id="set-client-logos"
+                    name="clientLogos"
+                    rows={8}
+                    defaultValue={settings.clientLogos.map((l) => [l.name, l.logo, l.href || `/work?q=${encodeURIComponent(l.name)}`].join(" | ")).join("\n")}
+                    className="field-box resize-y font-mono text-xs"
+                    placeholder={"IRIBA Coffee | /brands/iriba.png | /work?q=IRIBA\nKigali Fit | /brands/kigali-fit.png"}
+                  />
+                  <p className="mt-2 text-xs leading-relaxed text-mist">
+                    These logos show on the About page as companies you worked with. Each logo links to the Link you set (recommended: <span className="text-bone/70">/work?q=BrandName</span> so visitors see the projects for that brand).
+                  </p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset className="border-t border-white/10 pt-10">
+              <legend className="kicker">5 — Booking call-to-action</legend>
               <div className="mt-5 grid gap-6">
                 <Field id="set-cta-heading" name="bookingCtaHeading" label="Booking CTA heading" defaultValue={settings.bookingCtaHeading} />
                 <div>
