@@ -64,18 +64,7 @@ export default async function HomePage() {
         instagram={settings.instagram}
         tiktok={settings.tiktok}
       />
-      <Marquee
-        items={[
-          "Commercial films",
-          "Music videos",
-          "Brand storytelling",
-          "Social content",
-          "Cinematography",
-          "Photography",
-          "Creative direction",
-          "Kigali · Rwanda",
-        ]}
-      />
+      <Marquee logos={settings.clientLogos} />
       <FeaturedWork projects={projects} kicker={settings.homeFeaturedKicker} heading={settings.homeFeaturedHeading} note={settings.homeFeaturedNote} />
       <AboutIntro settings={settings} />
       <ServicesPreview services={services} kicker={settings.homeServicesKicker} heading={settings.homeServicesHeading} body={settings.homeServicesBody} />

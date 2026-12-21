@@ -38,7 +38,13 @@ export const defaultSiteSettings: SiteSettings = {
     "The studio is based in Kigali and available for productions across Rwanda, East Africa and internationally. Add real production credits, clients and team details here from the dashboard as the studio grows.",
   ],
   aboutBtsImages: [],
-  clientLogos: [],
+  clientLogos: [
+    { name: "IRIBA Coffee", logo: "/brands/iriba.png", href: "/work?q=IRIBA" },
+    { name: "Kigali Fit", logo: "/brands/kigali-fit.png", href: "/work?q=Kigali Fit" },
+    { name: "MINEGA", logo: "/brands/minega.png", href: "/work?q=MINEGA" },
+    { name: "Mzee Foundation", logo: "/brands/mzee-foundation.png", href: "/work?q=Mzee Foundation" },
+    { name: "Umudozi w'Umugeni", logo: "/brands/umudozi-wumugene.png", href: "/work?q=Umudozi" },
+  ],
   bookingCtaHeading: "Have a story to tell? Let's make it move.",
   bookingCtaBody:
     "Tell us about your project. We will check availability, propose a package and send a clear quote. No payment is taken until you approve it.",
