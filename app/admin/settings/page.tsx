@@ -1,5 +1,6 @@
 import StateForm from "@/components/admin/StateForm";
 import UploadField from "@/components/admin/UploadField";
+import ClientLogosField from "@/components/admin/ClientLogosField";
 import { saveSiteSettingsAction } from "@/lib/actions/admin";
 import { requireAdmin } from "@/lib/auth";
 import { getAvailabilitySettings, getSiteSettings } from "@/lib/settings";
@@ -117,21 +118,9 @@ export default async function AdminSettingsPage() {
 
             <fieldset className="border-t border-white/10 pt-10">
               <legend className="kicker">4 — Brands / companies worked with</legend>
-              <div className="mt-5 grid gap-6">
-                <div>
-                  <label className="label" htmlFor="set-client-logos">Client logos (one per line: Name | Logo URL | Link optional)</label>
-                  <textarea
-                    id="set-client-logos"
-                    name="clientLogos"
-                    rows={8}
-                    defaultValue={settings.clientLogos.map((l) => [l.name, l.logo, l.href || `/work?q=${encodeURIComponent(l.name)}`].join(" | ")).join("\n")}
-                    className="field-box resize-y font-mono text-xs"
-                    placeholder={"IRIBA Coffee | /brands/iriba.png | /work?q=IRIBA\nKigali Fit | /brands/kigali-fit.png"}
-                  />
-                  <p className="mt-2 text-xs leading-relaxed text-mist">
-                    These logos show on the About page as companies you worked with. Each logo links to the Link you set (recommended: <span className="text-bone/70">/work?q=BrandName</span> so visitors see the projects for that brand).
-                  </p>
-                </div>
+              <div className="mt-5">
+                <p className="mb-4 text-xs leading-relaxed text-mist">Add the companies/brands you worked with. Upload a logo (stored in Cloudinary), set the name, and optionally set the link (recommended: <span className="text-bone/70">/work?q=BrandName</span>). Clicking a logo on the About page will open that link so visitors can see the work.</p>
+                <ClientLogosField name="clientLogos" defaultValue={settings.clientLogos.map((l) => ({ name: l.name, logo: l.logo, href: l.href || "" }))} />
               </div>
             </fieldset>
 

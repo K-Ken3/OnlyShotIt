@@ -72,12 +72,28 @@ export async function saveSiteSettingsAction(_prev: ActionState, formData: FormD
       .split(/\n\s*\n/)
       .map((p) => p.trim())
       .filter(Boolean);
-    const clientLogos = linesField(formData, "clientLogos")
-      .map((line) => {
-        const [name, logo, href] = line.split("|").map((s) => s.trim());
-        return { name: name || "", logo: logo || "", href: href || "" };
-      })
-      .filter((item) => item.name && item.logo);
+    const rawLogos = str(formData, "clientLogos");
+    let clientLogos: { name: string; logo: string; href?: string }[] = [];
+    if (rawLogos.startsWith("[")) {
+      try {
+        const parsed = JSON.parse(rawLogos) as Array<{ name?: unknown; logo?: unknown; href?: unknown }>;
+        clientLogos = parsed
+          .map((item) => ({ name: String(item.name ?? "").trim(), logo: String(item.logo ?? "").trim(), href: String(item.href ?? "").trim() }))
+          .filter((item) => item.name && item.logo);
+      } catch {
+        clientLogos = [];
+      }
+    } else {
+      clientLogos = rawLogos
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const [name, logo, href] = line.split("|").map((s) => s.trim());
+          return { name: name || "", logo: logo || "", href: href || "" };
+        })
+        .filter((item) => item.name && item.logo);
+    }
 
     const next: SiteSettings = {
       ...current,
