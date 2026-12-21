@@ -23,13 +23,15 @@ export default function Marquee(props: Props) {
                 title={`View work for ${logo.name}`}
                 aria-label={`View work for ${logo.name}`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={logo.logo}
-                  alt={logo.name}
-                  className="h-10 w-auto max-w-[140px] object-contain opacity-70 brightness-0 invert transition duration-300 group-hover:opacity-100 md:h-12"
-                  loading="lazy"
-                />
+                <span className="flex h-12 items-center justify-center rounded-sm bg-white/90 px-3 py-2 md:h-14">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={logo.logo}
+                    alt={logo.name}
+                    className="h-8 w-auto max-w-[140px] object-contain transition duration-300 group-hover:scale-[1.03] md:h-9"
+                    loading="lazy"
+                  />
+                </span>
                 <span className="text-ember/70" aria-hidden>✦</span>
               </Link>
             );
