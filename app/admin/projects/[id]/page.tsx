@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import DeleteButton from "@/components/admin/DeleteButton";
 import StateForm from "@/components/admin/StateForm";
 import UploadField from "@/components/admin/UploadField";
+import MultiUploadField from "@/components/admin/MultiUploadField";
 import { deleteProjectAction, upsertProjectAction } from "@/lib/actions/admin";
 import { requireStaff } from "@/lib/auth";
 import { one } from "@/lib/db";
@@ -91,11 +92,15 @@ export default async function AdminProjectEditPage({ params, searchParams }: Pag
             </div>
             <UploadField id="p-video" name="video_url" label="Film (video file)" defaultValue={project?.video_url ?? ""} kind="video" folder="on1y/projects" placeholder="https://res.cloudinary.com/…/film.mp4 or YouTube link" hint="Upload the film (MP4) or paste a YouTube, Vimeo or .mp4 link. Only upload work that belongs to the studio." />
             <UploadField id="p-thumb" name="thumbnail_url" label="Cover image" defaultValue={project?.thumbnail_url ?? ""} kind="image" folder="on1y/projects" hint="A real frame from the project." />
-            <div>
-              <label className="label" htmlFor="p-gallery">Gallery image URLs (one per line)</label>
-              <textarea id="p-gallery" name="gallery" rows={4} defaultValue={(project?.gallery ?? []).join("\n")} className="field-box resize-y font-mono text-xs" placeholder={"https://res.cloudinary.com/…/still-1.jpg"} />
-              <p className="mt-2 text-xs text-mist">Optional extra stills from this project.</p>
-            </div>
+            <MultiUploadField
+              id="p-gallery"
+              name="gallery"
+              label="Gallery media (images/videos)"
+              defaultValue={project?.gallery ?? []}
+              kind="any"
+              folder="on1y/projects/gallery"
+              hint="Upload multiple images or videos from your device. They are stored automatically in Cloudinary and saved to this project. You can reorder or remove them."
+            />
             <div>
               <label className="label" htmlFor="p-credits">Credits (JSON list of {"{role, name}"})</label>
               <textarea id="p-credits" name="credits" rows={4} defaultValue={creditsJson} className="field-box resize-y font-mono text-xs" spellCheck={false} />
